@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cham Deploy — Upload. Deploy. Live.</title>
+<style>
+:root{--bg:#0b1220;--bg2:#101a2e;--card:#121d33;--text:#eaf0fa;--muted:#93a1ba;--line:#223152;--accent:#2ee6c8;--ink:#04201b;--code:#070d19;--err:#ff7b7b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7fafc;--bg2:#eef3f8;--card:#fff;--text:#0f1b2d;--muted:#5b6b82;--line:#dbe4ee;--accent:#00a896;--ink:#fff;--code:#0f1b2d;--err:#c62828;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f7fafc;--bg2:#eef3f8;--card:#fff;--text:#0f1b2d;--muted:#5b6b82;--line:#dbe4ee;--accent:#00a896;--ink:#fff;--code:#0f1b2d;--err:#c62828;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+.c{width:100%;max-width:680px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--line);background:var(--bg)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+nav{display:flex;gap:2px}
+nav a{padding:7px 11px;border-radius:8px;font-size:14px;color:var(--muted);font-weight:500}
+nav a.on{background:var(--bg2);color:var(--text)}
+main{flex:1;padding:26px 0 40px}
+.page{display:none}.page.on{display:block}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.12;letter-spacing:-.03em;margin:0 0 10px}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+.muted{color:var(--muted);font-size:14px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 22px}
+.btn{display:inline-block;border-radius:10px;padding:11px 20px;font-weight:600;font-size:15px;border:1px solid var(--line);cursor:pointer;background:none;color:var(--text);font-family:inherit;text-align:center}
+.btn.p{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.btn.w{width:100%;padding:14px;font-size:16px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.s{padding:5px 11px;font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card i{font-style:normal;font-size:22px}.card b{display:block;margin:6px 0 2px}.card span{color:var(--muted);font-size:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.sh{display:flex;align-items:center;gap:10px;font-weight:650;margin-bottom:12px}
+.n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.drop{position:relative;border:2px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;background:var(--bg2)}
+.drop.over,.drop:hover{border-color:var(--accent)}
+.drop.has{border-style:solid;border-color:var(--accent)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.drop .ic{font-size:30px}.drop b{display:block;overflow-wrap:anywhere}.drop span{color:var(--muted);font-size:13px}
+.drop .fake{display:inline-block;margin-top:10px;pointer-events:none}
+.inp{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font:inherit}
+.inp:focus{outline:0;border-color:var(--accent)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tab{flex:1;padding:9px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}.tab.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#paste{height:180px;font:13px/1.5 ui-monospace,Menlo,monospace;display:none;resize:vertical}
+#pv{margin-top:8px;overflow-wrap:anywhere}
+#log{display:none;margin-top:12px;background:var(--code);border-radius:10px;padding:11px 13px;font:13px/1.8 ui-monospace,Menlo,Consolas,monospace;color:#9fb3d1}
+#log .ok{color:var(--accent)}#log .bad{color:var(--err)}
+#done{display:none;margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:14px}
+#done b{display:block;overflow-wrap:anywhere;color:var(--accent);margin:2px 0 12px;font-size:15px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.site{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+.site div:first-child{min-width:0}.site strong{display:block;overflow-wrap:anywhere}.site small{color:var(--muted)}
+.site .a{display:flex;gap:6px}
+.empty{text-align:center;padding:36px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.faq b{display:block;margin-bottom:2px}.faq span{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px;text-align:center}
+#site{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#site .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+#site iframe{flex:1;width:100%;border:0;background:#fff}
+#site .msg{padding:40px 20px;text-align:center;color:var(--muted)}
+@media (max-width:520px){.cards{grid-template-columns:1fr}.logo span.t{display:none}nav a{padding:7px 9px}}
+</style>
+</head>
+<body>
+<header><div class="c top"><a class="logo" href="#home"><span class="mark">C</span><span class="t">Cham Deploy</span></a>
+<nav id="nav"><a href="#home" data-p="home">Home</a><a href="#deploy" data-p="deploy">Deploy</a><a href="#sites" data-p="sites">My sites</a><a href="#docs" data-p="docs">Help</a></nav></div></header>
+
+<main><div class="c">
+  <section class="page" id="p-home">
+    <h1>Upload. Deploy. <em>Live.</em></h1>
+    <p class="lead">Put your website online in seconds. Choose your file, tap deploy, and share your link.</p>
+    <a class="btn p w" href="#deploy">Deploy a site</a>
+    <div class="cards">
+      <div class="card"><i>📁</i><b>Upload</b><span>HTML file or zip folder</span></div>
+      <div class="card"><i>⚡</i><b>Instant</b><span>Live in seconds</span></div>
+      <div class="card"><i>🔗</i><b>Shareable</b><span>One link per site</span></div>
+      <div class="card"><i>🔄</i><b>Redeploy</b><span>Update any time, same link</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-deploy">
+    <h2>Deploy a site</h2><p class="muted" style="margin:0 0 16px">Three quick steps.</p>
+    <div class="step"><div class="sh"><span class="n">1</span>Add your site</div>
+    <div class="tabs"><button class="tab on" id="t1" type="button">Upload file</button><button class="tab" id="t2" type="button">Paste code</button></div>
+      <div class="drop" id="drop"><input type="file" id="file" accept=".html,.htm,.zip,text/html,application/zip,application/x-zip-compressed">
+        <div class="ic">📁</div><b id="dt">No file chosen</b><span id="ds">HTML file or .zip website folder</span><br><span class="btn s fake">Choose file</span></div>
+      <textarea class="inp" id="paste" spellcheck="false" placeholder="Paste your full HTML code here"></textarea></div>
+    <div class="step"><div class="sh"><span class="n">2</span>Name your site</div>
+      <input class="inp" id="nm" placeholder="my-portfolio" maxlength="40" autocapitalize="none" autocomplete="off" aria-label="Site name">
+      <div class="muted" id="pv"></div>
+      <input class="inp" id="pw" type="password" placeholder="Deploy passcode" style="display:none;margin-top:10px" autocomplete="off"></div>
+    <div class="step"><div class="sh"><span class="n">3</span>Deploy</div>
+      <button class="btn p w" id="go" disabled>Deploy site</button>
+      <div id="log"></div>
+      <div id="done"><span class="muted">🎉 Your site is live</span><b id="lnk"></b><div class="btns"><button class="btn p" id="open">Open site</button><button class="btn" id="copy">Copy link</button></div></div></div>
+  </section>
+
+  <section class="page" id="p-sites">
+    <h2>My sites</h2><p class="muted" style="margin:0 0 16px">Sites you deployed on this device.</p>
+    <div id="sites"></div>
+  </section>
+
+  <section class="page" id="p-docs">
+    <h2>Help</h2><p class="muted" style="margin:0 0 16px">Quick answers.</p>
+    <div class="faq"><b>What can I upload?</b><span>A single .html file, or a .zip folder that contains index.html with its CSS, JavaScript and images.</span></div>
+    <div class="faq"><b>How do I update a site?</b><span>Deploy again using the same site name. The link stays the same.</span></div>
+    <div class="faq"><b>How big can a site be?</b><span>Up to about 1.5 MB.</span></div>
+    <div class="faq"><b>Who can see my site?</b><span>Anyone with your link. No sign-in needed.</span></div>
+  </section>
+</div></main>
+<footer><div class="c">© 2026 Cham Deploy</div></footer>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PAGES = ["home","deploy","sites","docs"], MAX = 1500000;
+const RESERVED = ["api","s","admin","assets"].concat(PAGES);
+const A = ["swift","bright","calm","bold","lucky","brisk","clever","sunny"], B = ["falcon","comet","otter","harbor","maple","pixel","summit","river"];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/-+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+const siteUrl = n => location.origin + "/s/" + n;
+let pending = null, last = null;
+
+function mine(){ try{ const v = JSON.parse(localStorage.getItem("chamdeploy:sites")||"[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function saveMine(v){ try{ localStorage.setItem("chamdeploy:sites", JSON.stringify(v.slice(0,50))); }catch(e){} }
+function copy(t, btn){
+  const done = () => { if(btn){ const o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(()=>btn.textContent = o, 1300); } };
+  try{ navigator.clipboard.writeText(t).then(done, done); }catch(e){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); }catch(x){} a.remove(); done(); }
+}
+function line(t, cls){ const d = document.createElement("div"); if(cls) d.className = cls; d.textContent = t; $("log").appendChild(d); }
+
+/* ---- reading files ---- */
+const MIME = {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",ico:"image/x-icon"};
+const toData = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+async function fromZip(file){
+  const z = await JSZip.loadAsync(file);
+  const names = Object.keys(z.files).filter(n => !z.files[n].dir && !n.startsWith("__MACOSX"));
+  const idx = names.filter(n => /(^|\/)index\.html?$/i.test(n)).sort((a,b)=>a.split("/").length-b.split("/").length)[0];
+  if(!idx) throw new Error("No index.html found in the zip.");
+  const dir = idx.includes("/") ? idx.slice(0, idx.lastIndexOf("/")+1) : "";
+  const doc = new DOMParser().parseFromString(await z.file(idx).async("string"), "text/html");
+  const find = p => {
+    if(!p || /^(https?:|data:|\/\/|#|mailto:)/i.test(p)) return null;
+    const out = []; (dir + p.split(/[?#]/)[0].replace(/^\//,"")).split("/").forEach(s => { if(s===".."){ out.pop(); } else if(s && s!==".") out.push(s); });
+    return z.file(out.join("/"));
+  };
+  for(const l of doc.querySelectorAll('link[rel~="stylesheet"][href]')){ const f = find(l.getAttribute("href")); if(f){ const s = doc.createElement("style"); s.textContent = await f.async("string"); l.replaceWith(s); } }
+  for(const s of doc.querySelectorAll("script[src]")){ const f = find(s.getAttribute("src")); if(f){ const n = doc.createElement("script"); if(s.type) n.type = s.type; n.textContent = (await f.async("string")).replace(/<\/script/gi, "<\\/script"); s.replaceWith(n); } }
+  for(const im of doc.querySelectorAll("img[src]")){ const f = find(im.getAttribute("src")); if(f){ const ext = f.name.split(".").pop().toLowerCase(); im.setAttribute("src", await toData(new Blob([await f.async("arraybuffer")], {type: MIME[ext]||"application/octet-stream"}))); } }
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
+function preview(){ const n = slug($("nm").value); $("pv").textContent = "Your link: " + (n.length >= 3 ? siteUrl(n) : "a name will be chosen for you"); }
+async function pick(file){
+  if(!file) return;
+  $("done").style.display = "none"; $("log").style.display = "none"; $("log").innerHTML = "";
+  $("dt").textContent = file.name; $("ds").textContent = "Reading…"; pending = null; $("go").disabled = true; $("drop").classList.remove("has");
+  try{
+    const html = /\.zip$/i.test(file.name) ? await fromZip(file) : await file.text();
+    if(!html.trim()) throw new Error("The file is empty.");
+    if(html.length > MAX) throw new Error("Site is too large (limit about 1.5 MB).");
+    pending = {html}; $("ds").textContent = (html.length/1024).toFixed(1) + " KB · ready"; $("go").disabled = false; $("drop").classList.add("has");
+    if(!$("nm").value) $("nm").value = slug(file.name.replace(/\.[^.]+$/,"")).slice(0,30);
+    preview();
+  }catch(e){ $("ds").textContent = "✗ " + e.message; }
+}
+$("file").onchange = e => { pick(e.target.files[0]); e.target.value = ""; };
+$("nm").addEventListener("input", preview);
+const drop = $("drop");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+
+function readPaste(){
+  const h = $("paste").value;
+  if(!h.trim() || h.length > MAX){ pending = null; $("go").disabled = true; return; }
+  pending = {html: h}; $("go").disabled = false;
+  if(!$("nm").value) $("nm").value = "my-site";
+  preview();
+}
+function tab(p){
+  $("t1").classList.toggle("on", !p); $("t2").classList.toggle("on", p);
+  $("drop").style.display = p ? "none" : "block"; $("paste").style.display = p ? "block" : "none";
+  pending = null; $("go").disabled = true; $("drop").classList.remove("has");
+  if(p) readPaste(); else { $("dt").textContent = "No file chosen"; $("ds").textContent = "HTML file or .zip website folder"; }
+}
+$("t1").onclick = () => tab(false); $("t2").onclick = () => tab(true); $("paste").addEventListener("input", readPaste);
+
+/* ---- deploy ---- */
+$("go").onclick = async () => {
+  if(!pending) return;
+  $("go").disabled = true; $("done").style.display = "none"; $("log").innerHTML = ""; $("log").style.display = "block";
+  let name = slug($("nm").value);
+  if(name.length < 3 || RESERVED.includes(name)) name = A[Math.random()*A.length|0] + "-" + B[Math.random()*B.length|0];
+  const own = mine().find(s => s.name === name);
+  line("$ cham deploy"); await wait(250);
+  line("Uploading files…"); await wait(250);
+  try{
+    const res = await fetch("/api/deploy", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name, html:pending.html, token: own ? own.token : "", passcode: $("pw").value})});
+    const j = await res.json().catch(() => ({}));
+    if(!res.ok){
+      const m = {passcode:"Enter the deploy passcode, then tap Deploy again.", taken:"That name is already taken. Try another name.", too_large:"Site is too large (limit about 1.5 MB).", bad_name:"Choose a different site name."}[j.error] || "Deploy failed. Please try again.";
+      if(j.error === "passcode") $("pw").style.display = "block";
+      line("✗ " + m, "bad");
+    }else{
+      line("Optimizing assets…"); await wait(250);
+      line("Provisioning HTTPS…"); await wait(250);
+      line("✔ Site is live!", "ok");
+      const v = mine().filter(s => s.name !== j.name); v.unshift({name:j.name, token:j.token, time:Date.now()}); saveMine(v);
+      last = j.url; $("lnk").textContent = j.url; $("done").style.display = "block"; $("nm").value = j.name; preview();
+    }
+  }catch(e){ line("✗ Couldn’t reach the server. Check your connection.", "bad"); }
+  $("go").disabled = false;
+};
+$("open").onclick = () => { if(last) window.open(last, "_blank", "noopener"); };
+$("copy").onclick = e => last && copy(last, e.target);
+
+/* ---- my sites ---- */
+function renderSites(){
+  const box = $("sites"); box.innerHTML = ""; const v = mine();
+  if(!v.length){
+    const e = document.createElement("div"); e.className = "empty"; e.textContent = "No sites yet.";
+    const br = document.createElement("div"); br.style.marginTop = "12px";
+    const b = document.createElement("a"); b.className = "btn p"; b.href = "#deploy"; b.textContent = "Deploy your first site"; br.appendChild(b); e.appendChild(br); box.appendChild(e); return;
+  }
+  v.forEach(s => {
+    const r = document.createElement("div"); r.className = "site";
+    const l = document.createElement("div"); const st = document.createElement("strong"); st.textContent = s.name; const sm = document.createElement("small"); sm.textContent = new Date(s.time).toLocaleString(); l.append(st, sm);
+    const a = document.createElement("div"); a.className = "a";
+    const o = document.createElement("a"); o.className = "btn s p"; o.href = siteUrl(s.name); o.target = "_blank"; o.rel = "noopener"; o.textContent = "Open";
+    const c = document.createElement("button"); c.className = "btn s"; c.textContent = "Copy link"; c.onclick = () => copy(siteUrl(s.name), c);
+    const x = document.createElement("button"); x.className = "btn s"; x.textContent = "Delete";
+    x.onclick = async () => {
+      if(!confirm("Delete " + s.name + "?")) return;
+      try{ const r = await fetch("/api/site/" + s.name, {method:"DELETE", headers:{"x-token": s.token}}); if(!r.ok && r.status !== 403){ throw 0; } }catch(e){ alert("Couldn’t delete. Please try again."); return; }
+      saveMine(mine().filter(q => q.name !== s.name)); renderSites();
+    };
+    a.append(o, c, x); r.append(l, a); box.appendChild(r);
+  });
+}
+
+/* ---- pages ---- */
+function showPage(p){
+  document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "p-" + p));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.p === p));
+  if(p === "sites") renderSites();
+  if(p === "deploy") preview();
+  window.scrollTo(0, 0);
+}
+function route(){ const h = location.hash.slice(1); showPage(PAGES.includes(h) ? h : "home"); }
+window.addEventListener("hashchange", route);
+fetch("/api/config").then(r => r.json()).then(j => { if(j && j.passcode) $("pw").style.display = "block"; }).catch(() => {});
+route();
+</script>
+</body>
+</html>
